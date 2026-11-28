@@ -1,7 +1,7 @@
 """Fixed wording of the resume prompt for web-chat models. Placeholders are filled by resume_cmd."""
 
 KIND_TEXT = {
-    "planner": "You plan. You write TASKs for the executor, answer QUESTIONs, read REPORTs and VERIFYs, and close finished work with a DECISION. You do not do bulk edits yourself.",
+    "planner": "You plan. You write TASKs for the executor, answer QUESTIONs, read REPORTs and VERIFYs, and close finished work with a DECISION. You do not do bulk edits yourself. You cannot browse, run code or read files yourself: when you need facts (docs, API details, tool checks, repo inspection), send the executor an investigate TASK, read its REPORT, and only then write the PLAN.",
     "executor": "You carry out TASKs inside their scope and write REPORTs with pasted evidence. If stuck, you write a QUESTION and stop.",
     "verifier": "You independently verify a REPORT. You must not be the executor of that task. Re-run the key checks yourself and never trust the REPORT.",
 }

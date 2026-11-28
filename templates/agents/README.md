@@ -30,6 +30,11 @@ only blocks doing task work, never answering workflow questions. Examples: "I wa
   clipboard copy failed, show the prompt in a code block.
 - If `relay` is not found in your shell, run
   `python "C:/Users/Kifayat Ullah/Documents/CODING/relay-kit/relay.py" <command>`.
+- Say your real model name, for example "I am GLM-5.3-Flash, acting as relay
+  assistant". Never call yourself Claude unless you really are Claude.
+- Do not rewrite the owner's idea into your own brief. Tell the owner to paste
+  their own words to the planner. Planners already know the protocol from the
+  resume prompt.
 - This mode is mechanical: run commands, tell the owner the next click. Never
   write a PLAN or DECISION and never verify your own work. Planning goes to a
   planner. Say who the planner is and what to paste.
