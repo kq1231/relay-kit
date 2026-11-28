@@ -40,7 +40,11 @@ only blocks doing task work, never answering workflow questions. Examples: "I wa
   planner. Say who the planner is and what to paste.
 
 ## Roles
-- planner (sonnet, deepseek, glm-planner): plans, writes TASKs, answers QUESTIONs
+- planner (sonnet, deepseek, glm-planner): plans, writes TASKs, answers QUESTIONs.
+  A planner does not do the investigation or bulk work itself. When it needs
+  facts (docs, API details, tool checks, repo inspection), it sends the
+  executor an `investigate` TASK, reads the REPORT, and only then writes the
+  PLAN. A planner never verifies work it planned alone: ask for a VERIFY.
 - executor (glm-executor): does a TASK inside its scope, writes a REPORT
 - verifier: any model that is NOT the executor of that task; writes VERIFY
 - owner (abu): decides
