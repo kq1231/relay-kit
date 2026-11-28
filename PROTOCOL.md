@@ -1,4 +1,4 @@
-# Relay Protocol v0.3
+# Relay Protocol v0.4
 
 ## Principles
 1. Files are the memory. Chats forget, files do not. If it is not in

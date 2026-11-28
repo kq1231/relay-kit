@@ -24,6 +24,12 @@
     relay resume deepseek
 Paste into a new DeepSeek chat. Nothing to re-explain.
 
+## Easiest way: just talk to the executor
+In Z Code (GLM 5.3 Flash), after it has read .agents/README.md, say things like:
+  "Claude's limit is hit, bring DeepSeek"   or   "where are we?"
+It runs the relay commands itself and tells you what to paste where.
+Manual form of a planner swap: relay swap deepseek
+
 ## Other commands
     relay status              where are we, whose turn
     relay scope               files changed outside the TASK scope

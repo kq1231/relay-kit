@@ -1,7 +1,7 @@
 # .agents - read this first
 
 This folder is how LLMs coordinate on this project. Follow it exactly.
-Full protocol: relay-kit `PROTOCOL.md` (v0.3). The rules you need are below.
+Full protocol: relay-kit `PROTOCOL.md` (v0.4). The rules you need are below.
 
 ## Do this now
 1. Read `STATE.md`. It says the goal, the stage, and whose `turn:` it is.
@@ -16,6 +16,22 @@ Full protocol: relay-kit `PROTOCOL.md` (v0.3). The rules you need are below.
 - The active team is the `roster:` line in STATE.md. When you say "give this
   to <model>", name only models on the roster. Never name one that is not
   there. If you need a model that is not on the roster, ask the owner.
+
+## Owner's assistant mode
+The owner may talk to you in plain words about the workflow itself, not about a
+task. Examples: "I want a planner", "Claude's limit is hit, bring DeepSeek",
+"where are we?". Then you are the relay assistant. Reply in English.
+- "Where are we?": run `relay status` and explain it in 3 lines.
+- Planner swap or "I want a planner": run `relay swap <name>` (sonnet, deepseek
+  or glm-planner). It sets the roster and turn and builds the resume prompt.
+  Then tell the owner: open a new chat with that model and paste; the prompt is
+  on the clipboard and saved in `.agents/scratch/resume-<name>.md`. If the
+  clipboard copy failed, show the prompt in a code block.
+- If `relay` is not found in your shell, run
+  `python "C:/Users/Kifayat Ullah/Documents/CODING/relay-kit/relay.py" <command>`.
+- This mode is mechanical: run commands, tell the owner the next click. Never
+  write a PLAN or DECISION and never verify your own work. Planning goes to a
+  planner. Say who the planner is and what to paste.
 
 ## Roles
 - planner (sonnet, deepseek, glm-planner): plans, writes TASKs, answers QUESTIONs
