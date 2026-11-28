@@ -43,6 +43,8 @@ def run(root):
         state = set_section(state, "Next step", f"{hdr['next_turn']}: act on {dest.name} ({hdr['type']} from {hdr['from']}).")
         if hdr.get("stage"):
             state = set_field(state, "stage", hdr["stage"])
+            if hdr.get("open"):
+                state = set_section(state, "Open items", f"- {hdr['open']}")
         if hdr["type"] == "DECISION":
             decisions.append_line(ag / "decisions.md", mid, body)
         write(state_path, state)

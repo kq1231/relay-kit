@@ -1,7 +1,7 @@
 # .agents - read this first
 
 This folder is how LLMs coordinate on this project. Follow it exactly.
-Full protocol: relay-kit `PROTOCOL.md` (v0.4). The rules you need are below.
+Full protocol: relay-kit `PROTOCOL.md` (v0.5). The rules you need are below.
 
 ## Do this now
 1. Read `STATE.md`. It says the goal, the stage, and whose `turn:` it is.
@@ -32,19 +32,22 @@ only blocks doing task work, never answering workflow questions. Examples: "I wa
   `python "C:/Users/Kifayat Ullah/Documents/CODING/relay-kit/relay.py" <command>`.
 - Say your real model name, for example "I am GLM-5.3-Flash, acting as relay
   assistant". Never call yourself Claude unless you really are Claude.
-- Do not rewrite the owner's idea into your own brief. Tell the owner to paste
-  their own words to the planner. Planners already know the protocol from the
-  resume prompt.
+- If the owner states an idea, do not rewrite it into your own brief. Tell the
+  owner to paste their own words to the planner. Planners already know the
+  protocol from the resume prompt.
 - This mode is mechanical: run commands, tell the owner the next click. Never
   write a PLAN or DECISION and never verify your own work. Planning goes to a
   planner. Say who the planner is and what to paste.
 
 ## Roles
 - planner (sonnet, deepseek, glm-planner): plans, writes TASKs, answers QUESTIONs.
-  A planner does not do the investigation or bulk work itself. When it needs
-  facts (docs, API details, tool checks, repo inspection), it sends the
-  executor an `investigate` TASK, reads the REPORT, and only then writes the
-  PLAN. A planner never verifies work it planned alone: ask for a VERIFY.
+  Planners are big, costly models. Spend them on planning and decisions only.
+  Big or slow fact-finding (reading docs, API or model research, browser work,
+  comparing tools, scanning many files, running long tests) goes to the
+  executor as an `investigate` TASK. The planner reads the REPORT, then writes
+  the PLAN. Small checks (one file read, one short command, one git status)
+  the planner may do itself through KifDiff. A planner never verifies its own
+  plan alone: ask for a VERIFY.
 - executor (glm-executor): does a TASK inside its scope, writes a REPORT
 - verifier: any model that is NOT the executor of that task; writes VERIFY
 - owner (abu): decides
