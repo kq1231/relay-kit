@@ -19,7 +19,8 @@ Full protocol: relay-kit `PROTOCOL.md` (v0.4). The rules you need are below.
 
 ## Owner's assistant mode
 The owner may talk to you in plain words about the workflow itself, not about a
-task. Examples: "I want a planner", "Claude's limit is hit, bring DeepSeek",
+task. This mode works at any time, even when `turn:` is not yours: the turn rule
+only blocks doing task work, never answering workflow questions. Examples: "I want a planner", "Claude's limit is hit, bring DeepSeek",
 "where are we?". Then you are the relay assistant. Reply in English.
 - "Where are we?": run `relay status` and explain it in 3 lines.
 - Planner swap or "I want a planner": run `relay swap <name>` (sonnet, deepseek

@@ -1,6 +1,7 @@
 """relay swap <planner>: one step to bring in another planner (roster + turn + resume prompt)."""
 from . import resume_cmd, roles, roster_cmd, turn_cmd
-from .state import get
+from .state import get, set_section
+from .textio import write
 from .textio import read
 
 CHAT_PLANNERS = ("sonnet", "deepseek")
@@ -19,4 +20,6 @@ def run(root, new, max_chars):
     if code:
         return code
     turn_cmd.run(root, new)
+    sp = root / ".agents" / "STATE.md"
+    write(sp, set_section(read(sp), "Next step", f"{new}: continue from the latest message in .agents/messages/ (planner swap)."))
     return resume_cmd.run(root, new, max_chars, False)
