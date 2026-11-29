@@ -11,7 +11,7 @@ MODELS = {
 
 
 def family(role):
-    name = role[len("verifier-"):] if role.startswith("verifier-") else role
+    name = role[len("reviewer-"):] if role.startswith("reviewer-") else role
     return name.split("-")[0]
 
 
@@ -22,6 +22,6 @@ def mode_of(role):
 def kind_of(role):
     if role.endswith("-executor"):
         return "executor"
-    if role.startswith("verifier-"):
-        return "verifier"
+    if role.startswith("reviewer-"):
+        return "reviewer"
     return "planner"

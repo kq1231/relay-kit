@@ -1,8 +1,8 @@
 """Parsing and checking message headers. A header is 'key: value' lines between two '---' lines."""
 import re
 
-TYPES = ("PLAN", "TASK", "REPORT", "QUESTION", "ANSWER", "DECISION", "HANDOFF", "VERIFY")
-STAGES = ("planning", "delegated", "executing", "verifying", "closed")
+TYPES = ("PLAN", "TASK", "REPORT", "QUESTION", "ANSWER", "DECISION", "HANDOFF", "REVIEW")
+STAGES = ("planning", "delegated", "executing", "reviewing", "closed")
 REQUIRED = ("type", "from", "to", "next_turn")
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 

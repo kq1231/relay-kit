@@ -18,10 +18,10 @@ def run(root):
         text = read(f)
         hits = secretscan.find(text)
         if hits:
-            print(f"SKIPPED {f.name}: looks like it contains a secret ({', '.join(hits)}). "
-                  "Delete the file; if the value was real, rotate it.")
-            bad += 1
-            continue
+            # The owner's call: a message that looks secret-shaped is still sorted.
+            # Warn loudly, never refuse. Reference (not value) matters: names are fine in messages.
+            print(f"WARNING {f.name}: looks like it contains a secret ({', '.join(hits)}). "
+                  "Sorted anyway. If a real value leaked, tell the owner to rotate it.")
         try:
             hdr, hdr_lines, body = messages.split(text)
         except ValueError as e:

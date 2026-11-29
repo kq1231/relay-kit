@@ -8,7 +8,7 @@ AGENTS_MD_CAP = 12000
 TEMPLATES_FOR = {
     "planner": ["PLAN", "TASK", "ANSWER", "DECISION", "HANDOFF", "QUESTION"],
     "executor": ["REPORT", "QUESTION"],
-    "verifier": ["VERIFY", "QUESTION"],
+    "reviewer": ["REVIEW", "QUESTION"],
 }
 
 

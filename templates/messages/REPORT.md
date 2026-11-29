@@ -3,12 +3,12 @@ type: REPORT
 from: glm-executor
 to: <planner>
 re: <TASK id>
-next_turn: <verifier-model>
-stage: verifying
+next_turn: <planner>
+stage: planning
 ---
 # REPORT: <title>
 
-(Investigate TASK? Use `next_turn: <planner>` and `stage: planning` in the header above, not the verifier.)
+(Owner asked for a review? Use `next_turn: reviewer-<model>` and `stage: reviewing` in the header above. A normal REPORT goes to the planner with `stage: planning`.)
 
 ## Result
 <DONE | PARTIAL | BLOCKED>

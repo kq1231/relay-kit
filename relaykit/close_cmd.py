@@ -30,7 +30,7 @@ def run(root, slug):
     ag = root / ".agents"
     state = read(ag / "STATE.md")
     stage = get(state, "stage")
-    if stage in ("executing", "verifying"):
+    if stage in ("executing", "reviewing"):
         print(f"Refusing: stage is '{stage}', so the work is not finished. "
               "Write a DECISION with 'stage: closed', run relay sort, then close.")
         return 1

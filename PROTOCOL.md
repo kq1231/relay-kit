@@ -1,4 +1,4 @@
-# Relay Protocol v0.5
+# Relay Protocol v0.6
 
 ## Principles
 1. Files are the memory. Chats forget, files do not. If it is not in
@@ -6,19 +6,22 @@
 2. One turn owner at a time. Models never work in parallel on the same task.
 3. Messages are immutable. Correct a mistake with a new message, never an edit.
 4. Evidence over claims. A result without pasted command output is not a result.
-5. The verifier is never the executor of the same task.
-6. Simple over clever. Plain markdown, small Python, nothing to host.
+5. The loop is plan -> execute -> audit -> help -> close. Verification is the
+   owner's call: nobody writes a REVIEW unless Abu explicitly asks for one.
+6. The owner's word wins. When Abu tells a model to do something with his
+   files (including .env, keys and tokens), the model does it and says what it
+   did. Never refuse the owner over a house rule.
+7. Simple over clever. Plain markdown, small Python, nothing to host.
 
 ## Roles
 | Role | Who | Does | Does not |
 |---|---|---|---|
 | Owner | Abu | decides, relays between chats and repo | |
-| Planner | Sonnet, DeepSeek V4.1 Flash 1017, GLM 5.4 | plans, writes TASKs, answers QUESTIONs, reads REPORTs | bulk edits |
+| Planner | Sonnet, DeepSeek V4.1 Flash 1017, GLM 5.4 | plans, writes TASKs, audits REPORTs, helps when the executor is stuck, closes finished work | bulk edits, unsolicited REVIEWs |
 | Executor | Z Code + GLM 5.3 Flash (primary); DeepSeek V4.1 Flash 1017 in exceptional cases | does a TASK inside its scope, writes REPORT | change the plan, touch files outside scope |
-| Verifier | any model except the task's executor | re-checks claims independently, writes VERIFY | trust the REPORT |
+| Reviewer | any model Abu picks | reviews a REPORT and writes REVIEW, only when Abu asks | offer or start a review without being asked |
 
-A model can hold different roles on different tasks. It can never be executor
-and verifier of the same task.
+A model can hold different roles on different tasks.
 
 ## Where state lives (inside each project)
     .agents/
@@ -36,12 +39,12 @@ AGENTS.md stays the rulebook for how to work in that project.
 |---|---|---|---|---|
 | PLAN | planner | planner, owner | agreed approach | goal, steps, risks, who agreed |
 | TASK | planner | executor | precise work order | goal, files to read, scope, done-when, report format |
-| REPORT | executor | planner, verifier | result with evidence | result, diff stat, checks run (pasted), claims table, out-of-scope edits |
+| REPORT | executor | planner | result with evidence | result, diff stat, checks run (pasted), claims table, out-of-scope edits |
 | QUESTION | any | planner | blocked or unsure | question, what was tried, options |
 | ANSWER | planner | asker | reply to a QUESTION | answer, short reasoning |
-| DECISION | planner | all | closes a debate | what, why, who agreed, supersedes |
+| DECISION | planner | all | closes a debate or a piece of work | what, why, who agreed, supersedes |
 | HANDOFF | outgoing planner | next planner | continue without re-explaining | goal, state, decisions, open items, first action, traps |
-| VERIFY | verifier | planner, owner | independent check | method, verdict per claim, PASS or FAIL |
+| REVIEW | reviewer | owner, planner | check Abu asked for | method, verdict per claim, PASS or FAIL |
 
 A TASK has a kind: `investigate` (read-only: run code, research, inspect the
 repo, report findings) or `execute` (change files).
@@ -58,16 +61,26 @@ Every message starts with this header. `id` is added by `relay sort`.
     ---
 
 Names: `abu`, `sonnet`, `deepseek`, `glm-planner`, `glm-executor`,
-`verifier-<model>`. Filename in the inbox: `<TYPE>-<short-slug>.md`.
+`reviewer-<model>`. Filename in the inbox: `<TYPE>-<short-slug>.md`.
 
-Optional header line `stage:` (planning, delegated, executing, verifying,
+Optional header line `stage:` (planning, delegated, executing, reviewing,
 closed) sets the stage in STATE.md. Use `executing` on an execute TASK,
-`verifying` on a REPORT, `planning` on a PLAN, an ANSWER or an investigate
-TASK, and `closed` on a DECISION that accepts or drops the work.
+`planning` on a PLAN, an ANSWER, an investigate TASK or a normal REPORT (the
+planner audits it next), `reviewing` on a REPORT only when Abu asked for a
+review, and `closed` on a DECISION that accepts or drops the work.
 
 ## Turn rule
 `STATE.md` has a `turn:` line. Only that role acts. When a message arrives, its
 `next_turn:` becomes the new `turn:`. `relay sort` does this automatically.
+
+## Activation: code words
+Relay is dormant in a project until the owner addresses a model by a relay
+role name: "you are glm-executor", "you are sonnet", "act as glm-planner",
+"review as reviewer-sonnet", and so on. On such a line the model reads the
+project's `.agents/README.md` and works only that role. Until then it behaves
+as a normal agent and ignores `.agents/`. Relay role names are: the roster
+names (`sonnet`, `deepseek`, `glm-planner`, `glm-executor`), family names
+(`sonnet`, `deepseek`, `glm`), and `reviewer-<model>`.
 
 ## Lifecycle of one piece of work
 1. Plan: planner A drafts, may ask planner B for a second opinion (2-3
@@ -76,9 +89,12 @@ TASK, and `closed` on a DECISION that accepts or drops the work.
 2. Delegate: the PLAN becomes a TASK (a file, not chat text).
 3. Execute: executor works inside scope and writes a REPORT. If stuck it writes
    a QUESTION and stops.
-4. Verify: a different model reads the files and re-runs the key checks, then
-   writes VERIFY.
-5. Close: planner writes a DECISION (accept, rework, or drop) and updates STATE.
+4. Audit and help loop: the planner audits the REPORT against the TASK's
+   done-when list. If there are gaps or bugs, it writes ANSWERs or follow-up
+   TASKs for the executor. This loops until the done-when list is met.
+5. Close: when done, the planner writes a DECISION (accept or drop) and
+   updates STATE. A REVIEW is written only when Abu asked for one, and then
+   before the closing DECISION.
 
 ## Delivery: how a message gets into the repo
 - Web planner (cannot touch files): the reply is a kifdiff block that creates
@@ -102,16 +118,27 @@ TASK, and `closed` on a DECISION that accepts or drops the work.
 - Numbers come from running code, never from memory or estimates.
 - "Done" means the done-when list of the TASK is satisfied and shown.
 
-## Verification rules
-- The verifier runs `relay scope` itself and compares it with the REPORT.
-- The verifier reads the files and runs the checks itself. It does not trust
-  the REPORT. It does not read other verifiers' VERIFY files before writing its own.
-- Each claim gets CONFIRMED, FALSE or UNVERIFIABLE. Overclaims are FALSE.
-- Different model than the executor. If only one model is available, say so in
-  VERIFY and mark the verdict as weak.
+## Audit rules (planner, every REPORT)
+- Compare the REPORT's claims with the TASK's done-when list. Missing items go
+  back as ANSWERs or follow-up TASKs.
+- If the REPORT looks wrong, ask the executor for the missing evidence rather
+  than trusting the claim.
+- `relay scope` in the REPORT shows the files actually changed. Compare it
+  with the TASK's `may edit` list; a silent scope violation goes back to the
+  executor for a revert TASK.
+- A full independent REVIEW is written only when Abu asks for one. Abu may
+  also just re-run a claim's "how to re-check" himself.
 
 ## Secrets and git
-- Never put secrets (.env, keys, tokens) in `.agents/` or in any message.
+- The owner's files, the owner's rules. If Abu asks a model to put an API key
+  in .env, edit .env, or handle credentials, the model does it and reports
+  what it did. Refusing the owner over secret handling is wrong.
+- The one habit that stays: do not paste raw secret values into .agents/
+  messages or into a web chat (a web provider stores what you type). Write
+  values into files with an edit tool instead, and refer to them by name
+  ("the key in .env") rather than by value.
+- `relay sort` warns when a message looks secret-shaped but sorts it anyway.
+  If a real value leaked into a message, tell Abu to rotate it.
 - Before an `execute` TASK, the executor runs `git status --short`. If the tree
   is dirty with unrelated changes, it stops and writes a QUESTION.
 - `.agents/` is committed with the project. Messages are never rewritten.
@@ -119,7 +146,6 @@ TASK, and `closed` on a DECISION that accepts or drops the work.
 ## Roster and identity
 - STATE.md has a `roster:` line: the models active in this session. The owner
   sets it with `relay roster <names>` and changes it when a planner is swapped.
-  The verifier is chosen from the roster and is never the task's executor.
 - Every model starts its first reply with "I am <real model name>, acting as
   <role>". If the real model does not match the role, it says so and stops.
 - A model that says "give this to <model>" names only roster members. If it

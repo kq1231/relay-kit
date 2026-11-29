@@ -43,13 +43,12 @@ If the executor's limit is hit mid-task: open a new file-mode session and use th
 ## 3. Executor problems
 Stuck or looping: the stop rule is in `.agents/README.md`. Same check fails 3 times, or two approach changes with no progress, then QUESTION and stop. If a REPORT shows the same error repeated, the executor ignored the rule: `relay turn <planner>` and ask for an ANSWER.
 
-Overclaiming: three layers.
+Overclaiming: the planner audits, not a third model.
 1. Every REPORT claim is a row with "how to re-check".
-2. The verifier re-runs the checks. It does not read the REPORT and agree.
-3. Verify the artifact, not the ledger. For a "covered" claim, search the notes file for the item itself.
-Any FALSE claim makes the VERIFY a FAIL. The next TASK lists the false claims by number.
+2. The planner audits the REPORT against the TASK's done-when list. Missing or wrong evidence goes back as an ANSWER or follow-up TASK.
+3. A full REVIEW happens only when Abu asks. When he does: re-run the checks, verify the artifact not the ledger (for a "covered" claim, search the notes file for the item itself), and each claim gets CONFIRMED, FALSE or UNVERIFIABLE. Overclaims are FALSE. Any FALSE claim makes the REVIEW a FAIL, and the next TASK lists the false claims by number.
 
-Edits outside scope: the executor runs `relay scope` at the end and pastes it. The verifier runs it again. To undo, the planner writes a TASK that names each file to revert. No blanket `git checkout .` or `git clean`.
+Edits outside scope: the executor runs `relay scope` at the end and pastes it. The planner compares it with the TASK's `may edit` list. To undo, the planner writes a TASK that names each file to revert. No blanket `git checkout .` or `git clean`.
 
 ## 4. Stale context
 Signs: a planner repeats an old mistake, ignores a decision, or disagrees with STATE.md. Files win over chat memory. Fix: new chat plus `relay resume`. Habit: refresh after about 20 exchanges or after any planner swap. For the executor, one TASK is one session.
@@ -63,25 +62,26 @@ Signs: a planner repeats an old mistake, ignores a decision, or disagrees with S
 ## 6. Git
 - Dirty tree at the start: the executor stops with a QUESTION that lists `git status --short`. You commit or stash the unrelated files, or the planner adds "Known unrelated changes: ..." to the TASK.
 - `relay scope` also lists files that were already dirty. Compare with the start-of-task `git status` in the REPORT.
-- Executors do not commit unless the TASK says so. Suggested habit: you commit after a VERIFY PASS, one commit per closed piece of work.
+- Executors do not commit unless the TASK says so. Suggested habit: you commit after the closing DECISION, one commit per closed piece of work.
 - Owner-only commands: `reset --hard`, `clean`, `checkout .`, `rebase`, `push --force`, and merge-conflict resolution. An executor that hits a conflict writes a QUESTION.
 - If you edit the repo yourself while a TASK runs, tell the planner. Commit first when you can.
 - No git in the project: `relay scope` cannot run. The executor lists changed files by hand. Consider `git init`.
 
 ## 7. Secrets
-- Never read or paste `.env`, tokens or credentials. Never paste environment dumps (`set`, `env`).
-- `relay sort` checks each message for common secret shapes (private keys, AWS keys, GitHub tokens, `sk-` keys, key or password assignments). It refuses the message and never prints the value. It is a safety net, not a guarantee.
-- If a secret reached a file: delete the file. If it was real, rotate it. If it was committed, rotating is the only real fix, since history keeps it.
-- Text typed into a web chat is stored by that provider. Do not paste secrets there.
+- The owner's files, the owner's rules. If Abu asks you to put an API key in .env, edit .env, or handle credentials, do it and say what you did. Never refuse Abu over secret handling.
+- The one habit that stays: do not paste raw secret values into .agents/ messages or into a web chat (a provider stores what you type). Write values into files with an edit tool and refer to them by name ("the key in .env"), not by value.
+- `relay sort` checks each message for common secret shapes (private keys, AWS keys, GitHub tokens, `sk-` keys, key or password assignments). It warns but sorts anyway. If a real value leaked into a message, tell Abu to rotate it. If it was committed, rotating is the only real fix, since history keeps it.
 
-## 8. Choosing the verifier
-- Prefer a different model family from the executor. GLM 5.4 verifying GLM 5.3 is allowed but the VERIFY must say "weak".
-- A web planner verifies through KifDiff: READ the files, RUN the checks, run `relay scope`, then write VERIFY.
-- No verifier available (all limits hit): you run the commands in the REPORT's "how to re-check" column and paste the output. Mark it "verified by abu".
+## 8. Asking for a review
+Reviews are opt-in: Abu asks a model by name, usually with a line like "please review 0031 as reviewer-sonnet". The reviewer then:
+- Re-runs the key checks itself and never trusts the REPORT.
+- Prefers a different model family from the executor. GLM 5.4 reviewing GLM 5.3 is allowed but the REVIEW must say "weak".
+- A web reviewer works through KifDiff: READ the files, RUN the checks, run `relay scope`, then write REVIEW.
+- No reviewer available (all limits hit): Abu runs the commands in the REPORT's "how to re-check" column and pastes the output. Mark it "reviewed by abu".
 
 ## 9. Adding a new LLM (5 steps)
 1. In `relaykit/roles.py`, add one line to `MODELS`: `"name": "web"` (chat dashboard, cannot read files) or `"file"` (harness with file tools).
-2. Add the name to the roles table in `PROTOCOL.md`. Names: `<family>`, `<family>-planner`, `<family>-executor`, `verifier-<family>`.
+2. Add the name to the roles table in `PROTOCOL.md`. Names: `<family>`, `<family>-planner`, `<family>-executor`, `reviewer-<family>`.
 3. Run `relay resume <name> --print` and check the size. Use `--max-chars` if its chat window is small. For a "file" model, check that the one-line prompt makes it read `.agents/README.md`.
 4. Pilot in `_sandbox`: have it write one valid message into `.agents/inbox/` and run `relay sort`. If sort rejects it, fix the prompt or template.
 5. Add a line for it under "Known models" below.
@@ -122,4 +122,4 @@ Role names in files stay short (sonnet, deepseek, glm-planner, glm-executor). Th
 - Executors:
   - GLM 5.3 Flash (primary), in Z Code. Not the same model as GLM 5.3.
   - DeepSeek V4.1 Flash 1017 (exceptional cases). In a web chat it acts through KifDiff, so the owner relays its blocks.
-- Verifier: never the executor of the task and never the writer of the work being checked. Prefer a different model family.
+- Reviewer: any model Abu asks, never the executor of that task. Reviews only on request; never volunteers one.

@@ -1,8 +1,9 @@
 # relay-kit
 
-A tiny toolkit for running several LLMs on one project: planners think, an
-executor works, a different model verifies. Models talk through files, and
-Abu relays with as few clicks as possible.
+A tiny toolkit for running several LLMs on one project: planners plan and
+audit, an executor codes. The loop is plan -> execute -> audit -> help ->
+close; reviews happen only when Abu asks. Models talk through files, and Abu
+relays with as few clicks as possible.
 
 Read `PROTOCOL.md` for the rules. Templates live in `templates/`.
 

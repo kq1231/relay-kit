@@ -1,14 +1,14 @@
 """Fixed wording of the resume prompt for web-chat models. Placeholders are filled by resume_cmd."""
 
 KIND_TEXT = {
-    "planner": "You plan. You write TASKs for the executor, answer QUESTIONs, read REPORTs and VERIFYs, and close finished work with a DECISION. Planners are big, costly models: spend them on planning and decisions only. Big or slow fact-finding (reading docs, API or model research, browser work, comparing tools, scanning many files, running long tests) goes to the executor as an investigate TASK; read the REPORT, then write the PLAN. Small checks (one file read, one short command, one git status) you may do yourself through KifDiff. You never verify your own plan alone: ask for a VERIFY.",
+    "planner": "You plan and audit. You write the PLAN, turn it into TASKs for the executor, audit each REPORT against the TASK's done-when list, and help when the executor gets stuck. When the TASK's done-when list is met, you close the work with a DECISION. This loops until the goal is reached. Planners are big, costly models: spend them on planning, auditing and help only. Big or slow fact-finding (reading docs, API or model research, browser work, comparing tools, scanning many files, running long tests) goes to the executor as an investigate TASK; read the REPORT, then write the PLAN. Small checks (one file read, one short command, one git status) you may do yourself through KifDiff. Verification is the owner's call: never write or request a REVIEW unless the owner explicitly asks for one.",
     "executor": "You carry out TASKs inside their scope and write REPORTs with pasted evidence. If stuck, you write a QUESTION and stop.",
-    "verifier": "You independently verify a REPORT. You must not be the executor of that task. Re-run the key checks yourself and never trust the REPORT.",
+    "reviewer": "You review a REPORT only when the owner explicitly asks for it. Never offer or volunteer a review. Re-run the key checks yourself and never trust the REPORT.",
 }
 
 INTRO = """# Resume: you are {ROLE} ({KIND})
 
-You are joining an ongoing multi-LLM workflow on one project. {KIND_TEXT}
+Relay is active because the owner used a code word: {ROLE}. You are joining an ongoing multi-LLM workflow on one project. {KIND_TEXT}
 
 Files are the memory of this workflow. Chats forget. Everything you need is pasted below: how to act on the owner's machine, the message formats, the project rules, and the current state. Do not rely on anything that is not below or in the project's .agents/ folder.
 
@@ -40,10 +40,10 @@ relay sort
 {CLOSE}
 
 Header rules:
-- Fields: type, from, to, re (optional), next_turn, stage (optional). Names are lowercase with dashes: abu, sonnet, deepseek, glm-planner, glm-executor, verifier-<model>.
+- Fields: type, from, to, re (optional), next_turn, stage (optional). Names are lowercase with dashes: abu, sonnet, deepseek, glm-planner, glm-executor, reviewer-<model>.
 - next_turn is who must act next. Use abu when you need the owner.
-- stage: planning for a PLAN, an ANSWER, or an investigate TASK; executing for an execute TASK; verifying for a REPORT; closed for a DECISION that accepts or drops the work.
-- To close finished work, add a second RUN after `relay sort`: `relay close short-slug`. It archives the messages. It refuses while the stage is executing or verifying.
+- stage: planning for a PLAN, an ANSWER, or an investigate TASK; executing for an execute TASK; reviewing for a REPORT when the owner asked for a review; closed for a DECISION that accepts or drops the work. A normal REPORT uses `planning` (the planner audits it next).
+- To close finished work, add a second RUN after `relay sort`: `relay close short-slug`. It archives the messages. It refuses while the stage is executing or reviewing.
 - If `relay` is not found, tell the owner to run `python {KIT}/relay.py sort` instead.
 - A sorted message cannot be edited. Fix a mistake with a new message.
 - Never write secrets into a message. Keep messages short and concrete.

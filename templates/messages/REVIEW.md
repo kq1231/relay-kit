@@ -1,11 +1,11 @@
 ---
-type: VERIFY
-from: verifier-<model>
+type: REVIEW
+from: reviewer-<model>
 to: <planner>
 re: <REPORT id>
 next_turn: <planner>
 ---
-# VERIFY
+# REVIEW
 
 ## Method
 <what I read and what I re-ran myself>
@@ -19,4 +19,4 @@ next_turn: <planner>
 -
 
 ## Verdict
-<PASS | FAIL> (add "weak" if the verifier was not independent)
+<PASS | FAIL> (add "weak" if the reviewer was not independent)

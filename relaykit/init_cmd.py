@@ -17,7 +17,7 @@ def _put(src, dest, overwrite, log):
     log.append(f"written  {dest.parent.name}/{dest.name}")
 
 
-def _agents_md(root, log):
+def _agents_md(root, log, refresh):
     path = root / "AGENTS.md"
     section = read(TEMPLATES / "agents_md_section.md")
     if not path.exists():
@@ -26,7 +26,22 @@ def _agents_md(root, log):
         return
     text = read(path)
     if SECTION_HEADING in text:
-        log.append("kept     AGENTS.md (relay section already there)")
+        if refresh:
+            # Replace the existing relay section (heading up to the next "## "
+            # heading) so a kit upgrade refreshes the activation rules without
+            # touching the project's own rules.
+            lines = text.split("\n")
+            start = next(i for i, ln in enumerate(lines) if ln.strip() == SECTION_HEADING)
+            end = len(lines)
+            for i in range(start + 1, len(lines)):
+                if lines[i].startswith("## "):
+                    end = i
+                    break
+            text = "\n".join(lines[:start] + section.rstrip("\n").split("\n") + [""] + lines[end:])
+            write(path, text)
+            log.append("updated  AGENTS.md (relay section refreshed)")
+        else:
+            log.append("kept     AGENTS.md (relay section already there; use init --refresh to update it)")
         return
     write(path, text.rstrip("\n") + "\n\n" + section)
     log.append("updated  AGENTS.md (relay section added at the end)")
@@ -51,7 +66,7 @@ def run(root, goal, refresh):
     write(ag / ".relay-version", VERSION + "\n")
     if goal:
         write(ag / "STATE.md", set_field(read(ag / "STATE.md"), "goal", goal))
-    _agents_md(root, log)
+    _agents_md(root, log, refresh)
     for line in log:
         print(line)
     print("\nDone. Next: relay status, then relay resume <role>")
